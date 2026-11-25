@@ -21,7 +21,6 @@
         <spring-modulith.version>2.1.2</spring-modulith.version>
         <redisson.version>4.8.0</redisson.version>
         <awssdk.version>2.31.0</awssdk.version>
-        <logstash-encoder.version>9.0</logstash-encoder.version>
         <springdoc.version>3.2.0</springdoc.version>
         <archunit.version>1.5.1</archunit.version>
         <errorprone.version>2.52.0</errorprone.version>
@@ -68,7 +67,6 @@
         <!-- Object storage (RustFS / any S3 API) -->
         <dependency><groupId>software.amazon.awssdk</groupId><artifactId>s3</artifactId></dependency>
         <dependency><groupId>software.amazon.awssdk</groupId><artifactId>url-connection-client</artifactId></dependency>
-        <dependency><groupId>net.logstash.logback</groupId><artifactId>logstash-logback-encoder</artifactId><version>${logstash-encoder.version}</version></dependency>
         <dependency><groupId>org.springdoc</groupId><artifactId>springdoc-openapi-starter-webmvc-ui</artifactId><version>${springdoc.version}</version></dependency>
 
         <!-- Test -->

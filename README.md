@@ -115,3 +115,12 @@ Lễ nào trùng Thứ 7 hoặc Chủ nhật thì có thêm ngày **nghỉ bù**
 ```bash
 cd backend && ./mvnw verify     # unit + ArchUnit/Modulith (surefire *Test), integration *IT (Testcontainers Postgres 17 + Redis 7)
 ```
+
+## Log, Docker, CI/CD (chuẩn `devops/standards`)
+
+- Log: `backend/src/main/resources/logback-spring.xml` — profile `container` (image bật bằng `SPRING_PROFILES_INCLUDE=container`)
+  = JSON logstash qua `StructuredLogEncoder` của Spring Boot (không dùng logstash-logback-encoder) cho Alloy → Loki; không có
+  `container` (IDE, test) = text. Test: `LogbackConfigTest`.
+- Image: `backend/Dockerfile` (build từ source, layered, non-root, HEALTHCHECK `/actuator/health/readiness`).
+- CI/CD: `.github/workflows/ci.yml` (verify) → `deploy.yml` (GHCR → SSH VPS → `deploy/prod/deploy.sh`). Hướng dẫn:
+  `deploy/prod/README.md`. Deploy local chỉ service này trong `devops/compose.local.yaml`: `./deploy/local/redeploy.sh`.

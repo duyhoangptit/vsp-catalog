@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
+# VinSpeed standard (devops/standards/README.md). Build context = backend/ (holds pom.xml):
 #   docker build -t vsp-catalog-service backend/
-
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /src
 COPY .mvn/ .mvn/
@@ -21,7 +21,9 @@ COPY --from=build /extracted/snapshot-dependencies/ ./
 COPY --from=build /extracted/application/ ./
 USER catalog
 EXPOSE 8085
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+# container: logback-spring.xml logs JSON to stdout (Alloy -> Loki)
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError" \
+    SPRING_PROFILES_INCLUDE=container
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=5 \
   CMD wget -qO- http://127.0.0.1:8085/actuator/health/readiness >/dev/null || exit 1
 ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
