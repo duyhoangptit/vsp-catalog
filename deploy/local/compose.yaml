@@ -1,0 +1,51 @@
+# Local dependencies for vsp-catalog-service: PostgreSQL 17, Redis 7, RustFS (S3 API).
+#   docker compose -f deploy/local/compose.yaml up -d
+# Ports are offset so the stack can run next to the shared vinspeed compose.yml.
+name: vsp-catalog-local
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: catalog
+      POSTGRES_USER: catalog
+      POSTGRES_PASSWORD: catalog
+    ports:
+      - "127.0.0.1:15433:5432"
+    volumes:
+      - catalog-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalog -d catalog"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:16380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rustfs:
+    image: rustfs/rustfs:latest
+    command: ["/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: rustfsadmin
+      RUSTFS_SECRET_KEY: rustfsadmin
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "127.0.0.1:19002:9000"   # S3 API
+      - "127.0.0.1:19003:9001"   # console
+    volumes:
+      - catalog-rustfs:/data
+
+volumes:
+  catalog-pg:
+  catalog-rustfs:

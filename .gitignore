@@ -1,0 +1,20 @@
+# Build
+target/
+node_modules/
+dist/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Secrets / local env (templates *.example are committed)
+.env
+.env.*
+*.env
+!*.example
+!*.env.example
+
+# Logs
+*.log

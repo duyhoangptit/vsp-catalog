@@ -1,0 +1,109 @@
+spring:
+  application:
+    name: catalog
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${CATALOG_DB_URL:jdbc:postgresql://localhost:5432/catalog}
+    username: ${CATALOG_DB_USER:catalog}
+    password: ${CATALOG_DB_PASSWORD:catalog}
+    hikari:
+      maximum-pool-size: ${CATALOG_DB_POOL_SIZE:20}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # JWKS of the identity-service staff realm (ES256)
+          jwk-set-uri: ${CATALOG_JWKS_URI:http://localhost:8081/t/ticket-staff/.well-known/jwks.json}
+          jws-algorithms: ES256
+  web:
+    error:
+      include-stacktrace: never
+      include-message: never
+
+server:
+  port: ${CATALOG_PORT:8085}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-components: always
+      show-details: never
+      status:
+        order: down,out-of-service,degraded,up,unknown
+        http-mapping:
+          down: 503
+          out-of-service: 503
+          degraded: 200
+          up: 200
+          unknown: 200
+  metrics:
+    tags:
+      application: catalog
+
+catalog:
+  security:
+    enabled: ${CATALOG_SECURITY_ENABLED:true}
+    # Optional issuer check (iss claim). Blank = only signature + expiry are verified.
+    issuer: ${CATALOG_JWT_ISSUER:}
+    # Writes need the identity permissions catalog.<area>.manage (see CatalogPermissions).
+    # Blank = any authenticated caller may read.
+    read-authority: ${CATALOG_READ_AUTHORITY:}
+  redis:
+    address: ${CATALOG_REDIS:redis://localhost:6379}
+    password: ${CATALOG_REDIS_PASSWORD:}
+    timeout-ms: 1000
+  cache:
+    # L1 (Caffeine, per replica) and L2 (Redis) TTLs for catalog snapshots
+    local-ttl: ${CATALOG_CACHE_LOCAL_TTL:10m}
+    redis-ttl: ${CATALOG_CACHE_REDIS_TTL:6h}
+    resubscribe-interval: 30s
+  storage:
+    endpoint: ${CATALOG_S3_ENDPOINT:http://localhost:9002}
+    region: ${CATALOG_S3_REGION:us-east-1}
+    access-key: ${CATALOG_S3_ACCESS_KEY:}
+    secret-key: ${CATALOG_S3_SECRET_KEY:}
+    bucket: ${CATALOG_S3_BUCKET:vsp-catalog}
+    path-style: true
+    create-bucket: true
+  clock:
+    # Startup mode: system | fixed | offset (fixed/offset only outside production)
+    mode: ${CATALOG_CLOCK_MODE:system}
+    # Runtime override API (PUT/DELETE /api/v1/admin/system-clock). NEVER true in production (refused with profile prod).
+    override-enabled: ${CATALOG_CLOCK_OVERRIDE_ENABLED:false}
+    # Shared contract with every VSP service (same Redis instance!)
+    redis-key: vsp:clock:override
+    topic: vsp:clock
+    reconcile-interval: 60s
+  importing:
+    max-rows: 50000
+    max-errors-reported: 200
+
+springdoc:
+  api-docs:
+    enabled: ${CATALOG_API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${CATALOG_API_DOCS_ENABLED:false}
